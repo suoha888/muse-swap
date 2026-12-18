@@ -1,4 +1,4 @@
-# MUSE SWAP
+# ![MuseSwap · Muse 专属视频换角技能](docs/cover-zh.jpeg)
 
 **中文** · [English](README.en.md)　|　作者 [@SUOHA_AI](https://x.com/SUOHA_AI)
 

@@ -1,4 +1,4 @@
-# MUSE SWAP
+# ![MuseSwap · Video role-swap skill for Muse](docs/cover-en.jpeg)
 
 [中文](README.md) · **English**　|　Author [@SUOHA_AI](https://x.com/SUOHA_AI)
 
