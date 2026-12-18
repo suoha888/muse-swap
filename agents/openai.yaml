@@ -1,0 +1,4 @@
+interface:
+  display_name: "MUSE SWAP"
+  short_description: "为 Muse 准备视频换角交接包 · Video recasting handoffs for Muse"
+  default_prompt: "用 $muse-swap 准备换角试片和交接包。 / Use $muse-swap to plan a test clip and prepare a Muse handoff."
