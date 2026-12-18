@@ -2,7 +2,7 @@
 
 **中文** · [English](README.en.md)　|　作者 [@SUOHA_AI](https://x.com/SUOHA_AI)
 
-把一段已有视频和人物参考图整理成 **Muse 可执行的换角 ZIP**。在 Codex 里选人、确认造型，再把 ZIP 交给 Muse。先看一个有代表性的试片，确认后再做全片。
+把一段已有视频和人物参考图整理成 **Muse 可执行的换角 ZIP**。在智能体里选人、确认造型，再把 ZIP 交给 Muse。先看一个有代表性的试片，确认后再做全片。
 
 支持只换脸、只换妆或整体换角。Skill 负责分析和本地打包，视频生成及返修在 Muse 中完成。
 
@@ -10,18 +10,31 @@
 
 需要 Git、Python 3.9 或更新版本，以及能从命令行调用的 `ffmpeg` 和 `ffprobe`。打包脚本只用 Python 标准库。
 
+以下命令为三个本地智能体安装同一套 Skill。只用一个平台时把 `all` 换成 `codex`、`claude` 或 `antigravity`。Windows 可将 `python3` 换为 `py -3`。
+
+
 ```sh
-git clone https://github.com/suoha888/muse-swap.git "${CODEX_HOME:-$HOME/.codex}/skills/muse-swap"
+git clone https://github.com/suoha888/muse-swap.git
+cd muse-swap
+python3 install.py all
 ```
 
-已有同名 Skill 时先备份本地改动。打开 Codex 新会话并输入 `$muse-swap`。只准备好原片也可以开始。
+| 智能体 | 个人技能目录 | 新会话中调用 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/` | `$muse-swap` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/muse-swap` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `~/.agents/skills/` | 请使用 muse-swap 帮我给视频换角。 |
+
+Codex 与 Antigravity 共用一份。安装器跳过已有目标目录，旧版用户请先检查是否在其他路径装过同名技能。追加 `--dry-run` 预览路径，或用 `--project /项目路径` 仅安装到指定项目。其他兼容 Agent Skills 的工具可以运行 `python3 install.py custom --skills-dir /技能目录`。
+
+不支持自动发现时，可直接让智能体读取 [SKILL.md](SKILL.md) 并按说明执行。完整流程需要本地文件访问、运行命令、查看画面和理解音频的能力。OpenAI 界面元数据可选，打包脚本无需厂商专用接口。
 
 ## 第一次使用
 
-> $muse-swap 请把开场拿麦克风的人换成图一，鼓手换成图二。保留原声和其他人。
+> 请使用 muse-swap，把开场拿麦克风的人换成图一，鼓手换成图二。保留原声和其他人。
 
-1. 上传原片，或提供本地路径。Codex 根据画面、出场时间和动作列出候选人物。
-2. 选人并提供参考照。缺图时，描述想要的造型即可获得五视图提示词。确认人物对应关系后，Codex 准备交接包。
+1. 上传原片，或提供本地路径。智能体根据画面、出场时间和动作列出候选人物。
+2. 选人并提供参考照。缺图时，描述想要的造型即可获得五视图提示词。确认人物对应关系后，智能体准备交接包。
 3. 将整个 ZIP 上传至 Muse，发送下方文字。查看带原声试片，满意后回复「通过」。
 
 > 请解压附件，先读 00_START.txt、AGENTS.md 和 timeline.json。每次只提交对应的 segments 正文，原片段与人物图作为媒体输入。先只做指定试片给我确认。通过后复用试片，在预算内完成余段、质检、返修及交付。遇到拦截或预算不足就停止并报告。

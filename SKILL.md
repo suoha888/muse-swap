@@ -9,6 +9,10 @@ description: Prepare a Muse ZIP for video recasting, face swaps or makeup edits 
 
 Use the user's language. Follow only the corresponding workflow below. 中文按下方中文向导执行。计划中指定 `"language":"zh"`，英文项目指定 `"language":"en"`。用户明确指定的交付语言优先。
 
+Resolve scripts, references and assets relative to the directory containing this SKILL.md. Use the host’s file and shell tools. Use Python 3.9+ (python3, python or py -3 as available). No provider-specific API is required. If local execution or media access is unavailable, disclose the missing capability and prepare only the verifiable parts. Never claim to have inspected unseen footage.
+
+以本文件所在目录为根目录解析脚本、参考资料和模板。用当前智能体的本地文件和命令行工具，选择可用的 Python 3.9+ 命令。无法执行命令、看画面或听音频时明确说明缺口，只完成可核实的部分。
+
 ## English workflow
 
 Prepare a handoff ZIP for recasting, face-only edits or makeup changes in an existing video. Muse renders and repairs the video. Never upload media or spend credits automatically. Keep each project's images, role IDs and approvals separate.
