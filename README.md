@@ -6,6 +6,32 @@
 
 支持只换脸、只换妆或整体换角。Skill 负责分析和本地打包，视频生成及返修在 Muse 中完成。
 
+## 效果演示
+
+点击动图下载带原声的完整 MP4。 [全部视频 · All five videos](https://github.com/suoha888/muse-swap/releases/tag/demos-v1)
+
+### 01　同屏对比 · 上方原片，下方 Muse 换角 · 17.9 s
+
+同一屏幕上下对照。留意刀刃前两个人物的表情变化、转头和反应节奏。
+
+[![同屏对比 · 上方原片，下方 Muse 换角](demos/01-comparison.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/01-comparison.mp4)
+
+### 02　APT. · 26.5 s
+
+主唱和鼓手同时换角。可以对照两人摘戴墨镜、搭肩和跟拍摇头的动作。
+
+| 原片 | Muse 换角版 |
+| :---: | :---: |
+| [![02　APT. · 26.5 s 原片](demos/02-apt-original.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/02-apt-original.mp4) | [![02　APT. · 26.5 s Muse 换角版](demos/02-apt-recast.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/02-apt-recast.mp4) |
+
+### 03　功夫 / Kung Fu Hustle · 42.5 s
+
+从「四眼仔！我认得你！」这句对白开始，对比真人原片与动画角色同框的效果，留意说话和听话时的表情。
+
+| 原片 | Muse 换角版 |
+| :---: | :---: |
+| [![03　功夫 / Kung Fu Hustle · 42.5 s 原片](demos/03-kungfu-original.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/03-kungfu-original.mp4) | [![03　功夫 / Kung Fu Hustle · 42.5 s Muse 换角版](demos/03-kungfu-recast.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/03-kungfu-recast.mp4) |
+
 ## 安装
 
 需要 Git、Python 3.9 或更新版本，以及能从命令行调用的 `ffmpeg` 和 `ffprobe`。打包脚本只用 Python 标准库。

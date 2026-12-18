@@ -6,6 +6,32 @@ Turn an existing video and character references into **a Muse handoff ZIP**. Cho
 
 Choose a face-only edit, makeup change or full recast. The skill analyzes footage and packages files locally. Muse handles rendering and repairs.
 
+## Demos
+
+Click any preview to download the full MP4 with sound. [全部视频 · All five videos](https://github.com/suoha888/muse-swap/releases/tag/demos-v1)
+
+### 01　Original above, Muse recast below · 17.9 s
+
+Watch the two characters react to the blade. Compare their expressions and the timing of each head turn.
+
+[![Original above, Muse recast below](demos/01-comparison.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/01-comparison.mp4)
+
+### 02　APT. · 26.5 s
+
+Follow the singer and drummer as they pass the sunglasses between them.
+
+| Original | Muse recast |
+| :---: | :---: |
+| [![02　APT. · 26.5 s Original](demos/02-apt-original.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/02-apt-original.mp4) | [![02　APT. · 26.5 s Muse recast](demos/02-apt-recast.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/02-apt-recast.mp4) |
+
+### 03　功夫 / Kung Fu Hustle · 42.5 s
+
+Compare the live-action dialogue with the stylized characters in the same setting. Watch the reactions of the listeners.
+
+| Original | Muse recast |
+| :---: | :---: |
+| [![03　功夫 / Kung Fu Hustle · 42.5 s Original](demos/03-kungfu-original.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/03-kungfu-original.mp4) | [![03　功夫 / Kung Fu Hustle · 42.5 s Muse recast](demos/03-kungfu-recast.gif)](https://github.com/suoha888/muse-swap/releases/download/demos-v1/03-kungfu-recast.mp4) |
+
 ## Install
 
 You need Git, Python 3.9 or later, and both `ffmpeg` and `ffprobe` on your PATH. The packer uses only the Python standard library.
