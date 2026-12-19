@@ -70,15 +70,13 @@ If discovery is unavailable, point the agent at [SKILL.md](SKILL.md) and ask it 
 | Files | Purpose |
 | --- | --- |
 | `00_START.txt`, `AGENTS.md` | Test order, approval and repair rules |
-| `media/` | Source copy, character sheets and optional crops |
-| `segments/` | Short prompts with clip-relative times and opening and closing states |
+| `media/` | Source copy and original character sheets |
+| `segments/` | Short prompts with source frames, role bindings, props and shot actions |
 | `timeline.json`, `jobs/`, `frames/` | Absolute frames, edit ranges, visual anchors and shot checks |
 | `dialogue.json`, `edges.json` | Speakers, lip timing, occlusions and partial appearances |
 | `SHA256SUMS` | Checksums for the packaged files |
 
-For a 27 fps clip starting at source frame 178, putting on glasses at frame 225 becomes “At 1.741 s, put on the glasses.” Quality checks still use frame 225.
-
-Aim for 1,000 characters per prompt. The packer rejects prompts exceeding 4,000. Each generated segment gets one initial attempt, including the test. Two extra repairs are shared by default. Durations and attempt budgets are adjustable planning values. The archive must stay below 25,000,000 bytes. The packer drops optional crops before trying video compression. Variable frame rates and rotation metadata require separate preparation.
+Use one original reference per role. Keep prompts separate from QC. Aim for 1,000 characters per prompt. The limit is 4,000. The ZIP must stay below 25,000,000 bytes. Variable frame rates and rotation metadata require separate preparation.
 
 ## Development and verification
 

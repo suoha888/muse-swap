@@ -86,139 +86,51 @@ def inspect(src, d):
     print(m)
 
 
-def clean(value, name):
-    check(isinstance(value, str) and value.strip(), "Missing field / 请补充 " + name)
-    check(
-        not re.search(r"\d\s*帧|帧\s*\d|\bframe\s*\d|\d\s*frames?\b", value, re.I),
-        name + " Move frame times into beats / 请改为动作描述，时点用 beats 单独标注",
-    )
-    return value.strip()
-
-
-def render_segment(g, shots, cast, fps, durations, language="zh"):
-    en = language == "en"
+def render_segment(g, shots, cast, rate, en, task, preserve, direction):
+    """One standalone prompt per input. Keep the detailed job JSON out."""
     a, b = g["input"]
-    gid = g["id"]
-    seconds = (b - a) / fps
-    target = min(durations, key=lambda x: abs(x - seconds))
-    g.update(
-        input_seconds=round(seconds, 6),
-        target_seconds=target,
-        estimated_speed_change_pct=round((target / seconds - 1) * 100, 2),
-    )
     active = [s for s in shots if s["start"] < b and a < s["end"]]
     g["shots"] = [s["id"] for s in active]
-    roles = {r for s in active for r in s["main"] + s["candidate"]}
-    g["roles"] = [k for k in cast if k in roles]
+    roles = {k for s in active for k in s["main"] + s["candidate"]}
     if not roles:
         g["passthrough"] = True
         return (
-            "Keep the original keep range without rendering."
-            if en
-            else "原段直通，按 keep 裁取，不生成。"
+            "Keep this segment unchanged." if en else "原段直通，按 keep 裁取，不生成。"
         )
-    lines = [
-        (
-            f"Follow the source performance. Times start at zero in this {seconds:.3f} s clip. Preserve camera motion, actions, lip movements, scenery and bystanders. Keep occluded faces hidden. Add no subtitles."
-            if en
-            else f"按所附原片表演，时点从本段开头算起，全段约 {seconds:.3f} 秒。保留原运镜、动作、口型、场景和其他人。遮挡处不补脸，不新增字幕。"
-        )
-    ]
-    for k in g["roles"]:
-        c = cast[k]
-        identity = c.get("brief") or (c["from"] + " → " + c["to"])
-        lines.append(f"{k} ({k}.jpg) " + clean(identity, k + " role / 角色绑定"))
-    lines.append(
-        ("Opening — " if en else "开场：")
-        + clean(
-            g.get("opening"),
-            gid
-            + " opening（add opening, closing and beats / 旧计划请补首尾状态与 beats）",
-        )
+    timing = (
+        f" Source [{a},{b}), {b-a} frames at {rate} fps. Use zero-based source frames. "
+        if en
+        else f"片段对应原片 [{a},{b})，共 {b-a} 帧，{rate} fps。下文采用原片零基帧。"
     )
-    events = g.get("beats")
-    check(isinstance(events, list) and events, gid + " missing beats / 缺少 beats")
-    last = a - 1
-    for event in events:
-        frame = event["at"]
-        check(
-            type(frame) == int and a <= frame < b and frame >= last,
-            gid + " beat outside input or out of order / 动作越界或未排序",
-        )
-        last = frame
-        if "tolerance_ms" in event:
+    lines = [task + timing + preserve]
+    for k, c in cast.items():
+        if k in roles:
+            label = f"{k} ({k}.jpg) " if en else f"{k}（{k}.jpg）"
+            lines.append(label + c["from"] + (" → " if en else "") + c["to"])
+    if direction:
+        lines.append(direction)
+    for shot in active:
+        x, y = max(a, shot["start"]), min(b, shot["end"])
+        action = shot["action"]
+        if (x, y) != (shot["start"], shot["end"]):
+            action = g.get("actions", {}).get(shot["id"])
             check(
-                type(event["tolerance_ms"]) == int and event["tolerance_ms"] >= 0,
-                gid + " invalid tolerance / 时间容差错误",
+                action,
+                g["id"] + " needs partial shot action / 请补充段内动作 " + shot["id"],
             )
-    for s in active:
-        x, y = max(a, s["start"]), min(b, s["end"])
-        if x > a:
-            lines.append(
-                f"Hard cut at {(x-a)/fps:.3f} s." if en else f"{(x-a)/fps:.3f} 秒硬切。"
-            )
-        selected = [e for e in events if x <= e["at"] < y]
-        if not s["main"] and not s["candidate"]:
-            lines.append("Keep this shot unchanged." if en else "此镜保持原样。")
-            continue
-        check(selected, gid + " missing beat / 缺少动作 " + s["id"])
-        for e in selected:
-            sec = (e["at"] - a) / fps
-            e["relative_seconds"] = round(sec, 4)
-            lines.append(
-                (f"At {sec:.3f} s, " if en else f"约 {sec:.3f} 秒，")
-                + clean(e["text"], gid + " beat / 动作")
-            )
-    lines.append(
-        ("Closing — " if en else "收尾：") + clean(g.get("closing"), gid + " closing")
-    )
+        lines.append(f"{shot['id']} [{x},{y}) " + action)
     prompt = "\n".join(lines)
-    g["prompt_chars"] = len(prompt)
     check(
         len(prompt.encode("utf-16-le")) // 2 <= 4000,
-        gid
-        + " over 4000 characters, shorten brief or beats / 超过 4000 字符，请精简 brief 或 beats 后重建，不能截断",
+        g["id"] + " exceeds 4000 characters / 生成词超长，请精简后重建",
     )
-    if len(prompt) > 1000:
-        print(
-            gid,
-            "aim for 1000 characters, current length / 建议精简到约 1000 字符，目前",
-            len(prompt),
-        )
-    if abs(g["estimated_speed_change_pct"]) > 3:
-        print(
-            gid,
-            "review cuts, estimated speed change % / 核对分段与切点，预计变速 %",
-            g["estimated_speed_change_pct"],
-        )
     return prompt
-
-
-def add_views(cast, media):
-    for k, c in cast.items():
-        boxes = c.pop("crops", {})
-        if not boxes:
-            continue
-        check(
-            set(boxes) == {"face", "body"},
-            k + " provide both face and body / 需同时提供 face、body",
-        )
-        c["views"] = {}
-        for name, (x, y, w, h) in boxes.items():
-            check(
-                0 <= x < x + w <= 1.000001 and 0 <= y < y + h <= 1.000001,
-                k + " crop out of range / 裁切框越界",
-            )
-            dst = media / (k + "_" + name + ".jpg")
-            vf = f"crop=iw*{w}:ih*{h}:iw*{x}:ih*{y}:exact=1,scale=-2:min(ih\\,1024)"
-            ff("-i", media / (k + ".jpg"), "-vf", vf, "-frames:v", 1, "-q:v", 3, dst)
-            c["views"][name] = "media/" + dst.name
 
 
 def build(plan, out):
     check(not out.exists(), "choose an unused output path / 请选未占用的输出文件名")
     j = json.loads(plan.read_text())
-    language = j.setdefault("language", "zh")
+    language = j.get("language", "zh")
     check(language in ("en", "zh"), "language must be zh or en / 语言仅支持 zh 或 en")
     en = language == "en"
     src = (plan.parent / j.pop("video")).resolve()
@@ -322,52 +234,40 @@ def build(plan, out):
                 + json.dumps(s, ensure_ascii=False, indent=2)
             )
         (d / "segments").mkdir()
-        durations = j.setdefault("native_seconds", [6, 7])
-        check(
-            isinstance(durations, list)
-            and durations
-            and all(type(x) in (int, float) and 0 < x < 3600 for x in durations),
-            "invalid native durations / 原生时长",
+        task = j.pop(
+            "task", "Edit the selected roles." if en else "按角色对应关系修改指定人物。"
         )
-        repairs = j.setdefault("repair_budget", 2)
-        check(type(repairs) == int and repairs >= 0, "invalid repair budget / 返修次数")
-        j.setdefault("qc_limits", dict(prop_ms=200, missing_ms=120, lip_ms=120))
-        for field in ("prop_ms", "missing_ms", "lip_ms"):
-            check(
-                type(j["qc_limits"].get(field)) == int and j["qc_limits"][field] >= 0,
-                "invalid QC threshold / 验收阈值 " + field,
-            )
+        preserve = j.pop(
+            "preserve",
+            (
+                "Preserve acting, lip sync, audio, camera, cuts, props and bystanders."
+                if en
+                else "保留表演、口型、原声、运镜、遮挡、切点、场景、道具和未指定人物。"
+            ),
+        )
         for i, g in enumerate(seg, 1):
             a, b = g["input"]
             span(a, b)
             u, v = g["keep"]
             check(a <= u < v <= b and g["join"], g)
             g["id"] = "G%02d" % i
-            g["prompt"] = "segments/" + g["id"] + ".txt"
             g.pop("passthrough", None)
-            prompt = render_segment(g, shots, cast, fps, durations, language)
+            prompt = render_segment(
+                g, shots, cast, m["fps"], en, task, preserve, g.pop("direction", "")
+            )
+            g["prompt"] = "segments/" + g["id"] + ".txt"
             (d / g["prompt"]).write_text(prompt, encoding="utf8")
             if i > 1:
                 overlap = seg[i - 2]["input"][1] - a
                 same_shot = u not in [s["start"] for s in shots]
-                ok = (
-                    (
-                        round(0.3 * fps) <= overlap <= round(0.5 * fps)
-                        or 8 <= overlap <= 12
-                    )
-                    if same_shot
-                    else overlap == 0
-                )
+                ok = 8 <= overlap <= 12 if same_shot else overlap == 0
                 check(ok, "invalid overlap / 重叠 " + g["id"])
         generated = [g["id"] for g in seg if not g.get("passthrough")]
         check(
             j["test"] in generated and j["reason"],
             "test must contain a target / 试片必须含替换人物",
         )
-        j["budget"] = dict(
-            initial=len(generated), repairs=repairs, total=len(generated) + repairs
-        )
-        add_views(cast, media)
+        intro = j.pop("start_note", "")
         j["source"] = dict(m, path="media/source.mp4")
         j["delivery"] = dict(
             m, video="H.264 MP4", audio="copy original", watermark="none added"
@@ -378,20 +278,19 @@ def build(plan, out):
             / ("AGENTS.en.md" if en else "AGENTS.md"),
             d / "AGENTS.md",
         )
-        (d / "00_START.txt").write_text(
-            (
-                f"Read AGENTS.md and timeline.json. Start with {j['test']} only. {j['reason']} "
-                f"Wait for explicit approval, then reuse the approved clip. Submit only the matching segment text. "
-                f"Budget: {len(generated)} initial renders including the test, plus {repairs} shared repairs. "
-                "Stay within the user's authorization and stop at the limit."
-            )
+        submit = (
+            "Submit only the corresponding segment text with the source clip and role images. Keep jobs separate."
             if en
-            else "先读 AGENTS.md 和 timeline.json。仅制作 "
-            + j["test"]
-            + " 试片。"
-            + j["reason"]
-            + f" 用户明确通过后完成其余段，复用通过的试片。只提交对应 segments 正文。首次生成共 {len(generated)} 次（含试片），全片共享 {repairs} 次返修，按实际授权执行，超限停止。"
+            else "每段仅提交相应 segments 文件正文，图片和源视频段作为媒体输入。详细执行和质检信息留在 jobs 中，不拼进提示词。"
         )
+        test = next(g for g in seg if g["id"] == j["test"])
+        count = test["keep"][1] - test["keep"][0]
+        start = (
+            f"Match the original audio over {count} frames.\nRead AGENTS.md and timeline.json. Render only {j['test']} first. {j['reason']} Complete the rest after approval."
+            if en
+            else f"试片交付须保持 {count} 帧和原音轨对齐。\n先读 AGENTS.md 和 timeline.json。仅制作 {j['test']} 试片。{j['reason']} 用户通过后自动完成全片。"
+        )
+        (d / "00_START.txt").write_text(intro + submit + start, encoding="utf8")
         (d / "frames").mkdir()
         for x in sorted(anchors):
             ff(
@@ -438,15 +337,6 @@ def build(plan, out):
                     shutil.copyfileobj(data, dest)
                 print(out, size)
                 return True
-            if any(c.get("views") for c in cast.values()):
-                for c in cast.values():
-                    for path in c.pop("views", {}).values():
-                        (d / path).unlink()
-                print(
-                    "omitting optional crops to preserve the original video / 为保留原片画质，撤下可选裁图，仅保留原参考图"
-                )
-                z.unlink()
-                return archive()
             z.unlink()
             return False
 

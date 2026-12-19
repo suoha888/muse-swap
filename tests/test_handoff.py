@@ -64,7 +64,7 @@ class HandoffTest(unittest.TestCase):
                         )
                     t = json.loads(z.read("timeline.json"))
                     self.assertEqual(t["language"], lang)
-                    self.assertEqual(t["budget"]["total"], 3)
+                    self.assertNotIn("budget", t)
                     self.assertEqual(
                         z.read("media/source.mp4"), (work / "clip.mp4").read_bytes()
                     )
@@ -73,7 +73,9 @@ class HandoffTest(unittest.TestCase):
                         (ROOT / "assets" / f"AGENTS{suffix}.md").read_bytes(),
                     )
                     prompt = z.read("segments/G01.txt").decode()
-                    self.assertIn("1.800", prompt)
+                    self.assertIn("S01 [0,150) " + plan["shots"][0]["action"], prompt)
+                    self.assertIn(plan["segments"][0]["direction"], prompt)
+                    self.assertIn(plan["cast"]["A"]["to"], prompt)
                     self.assertNotIn("tolerance_ms", prompt)
                     self.assertLess(len(prompt), 1000)
                     for name in (
@@ -89,7 +91,7 @@ class HandoffTest(unittest.TestCase):
                             lang == "zh",
                             name,
                         )
-                plan["segments"][0]["closing"] = "a" * 4001
+                plan["segments"][0]["direction"] = "a" * 4001
                 path.write_text(json.dumps(plan))
                 with self.assertRaises(subprocess.CalledProcessError) as failure:
                     run(sys.executable, PACK, "build", path, "invalid.zip")

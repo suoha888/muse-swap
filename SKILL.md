@@ -30,9 +30,9 @@ Ask one unresolved question at a time. Read the attachments first, skip answered
 
 1. Read [the planning guide](references/plan.en.md) and [Muse instructions](assets/AGENTS.en.md). Work in a separate folder with Python 3.9+, ffmpeg and ffprobe. TOOL refers to this skill's scripts/pack.py. Preserve originals.
 2. Run `python3 "$TOOL" inspect SOURCE WORKDIR`. Review the previews, cut neighbors, full soundtrack and every reference. Check actual speaker timing. Report gaps without guessing. Reuse completed checks.
-3. Write plan.json with language en. Use English descriptive text while preserving the spoken words. Fill opening, beats and closing for every generation segment. Include protected details in the binding or beats. When an image changes, update all descriptions, crops and prop states. Run `python3 "$TOOL" build WORKDIR/plan.json OUTPUT.zip`. Correct validation errors. Normalize rotation and variable timestamps separately against actual PTS. Never silently trim or lose tracks.
-4. Read the generated segment prompts. Aim for 1,000 characters each with a 4,000 maximum. Verify relative seconds, cuts, adjacent states, images, dialogue, edges, test, budget, speed estimates, checksums and size below 25,000,000 bytes. Disclose compression. If it harms recognition, ask about a shorter source or a separate original.
-5. Give the ZIP link, size, test rationale and attempt limit. Explain that the video is pending. Ask the user to upload the whole ZIP to Muse and send the following text.
+3. Write plan.json with language en. Use English descriptive text while preserving the spoken words. Write complete shot actions in source frames, a short task and preservation rules, and segment-specific prop instructions. Use the original character sheets. Run `python3 "$TOOL" build WORKDIR/plan.json OUTPUT.zip`. Correct validation errors. Normalize rotation and variable timestamps separately against actual PTS. Never silently trim or lose tracks.
+4. Read the generated segment prompts. Aim for 1,000 characters each with a 4,000 maximum. Verify absolute frames, cuts, role bindings, props, dialogue, edges, test, checksums and size below 25,000,000 bytes. Disclose compression. If it harms recognition, ask about a shorter source or a separate original.
+5. Give the ZIP link, size, test rationale. Explain that the video is pending. Ask the user to upload the whole ZIP to Muse and send the following text.
 
 > Extract the ZIP and read 00_START.txt, AGENTS.md and timeline.json. Submit only the matching segment text and attach the source clip and character images separately. Render just the test for approval. Once approved, reuse it and finish the other segments, checks, repairs and delivery within budget. Stop and report any block or insufficient budget.
 
@@ -67,7 +67,7 @@ Ask one unresolved question at a time. Read the attachments first, skip answered
 ## 技术步骤（已完成的检查直接复用）
 1. 读 references/plan.md 和 assets/AGENTS.md。用本机 Python 3.9+、ffmpeg、ffprobe。下述 TOOL 指本 Skill 的 scripts/pack.py。工作目录独立，保留原件。
 2. 运行 python3 "$TOOL" inspect 原片 工作目录。查看预览、各切点前后帧并听完整音轨，按需调用可用的视频理解工具。校准说话人和实际时间。查看每张定妆照，核对角色与风格。无法听清或访问时说明具体缺口，先完成可做部分，切勿编造。
-3. 按 references/plan.md 编写 plan.json。新旧项目都给生成段写 opening、beats、closing。旧计划由你从分镜补齐，勿要求用户写。分段尽量贴合可用原生时长。把身份、造型范围、关键道具归属和必须保留的例外写入 brief 或段内动作，不能只写在质检文档。经核实的多视图按需提供正脸和全身裁框。换图时清理旧角色的描述、裁框、衣饰和状态。用 python3 "$TOOL" build 工作目录/plan.json 输出路径.zip 打包。修正校验错误重跑。可变帧率需按 PTS 核对，不能直接按平均帧率切。脚本不支持的素材另行适配或说明障碍，禁止悄悄截断或丢音轨。
-4. 逐段读 segments 正文。只用相对秒数和动作先后，目标每段 1000 字符以内，绝不超过 4000。核对段首尾与相邻段的道具和站位，检查裁图、SHA256SUMS、预算、预计变速，核对角色图顺序、试片、易错镜、台词与边缘人物。确认不到 25,000,000 字节。若为压缩副本，明确披露，若压缩会损害辨认则先问是否缩短素材或另供原件。交付 ZIP 链接、体积、试片理由和含试片的生成次数上限。不宣称成片已生成。最后告诉用户“把整个 ZIP 上传到 Muse，复制下面这句话发送。看到试片满意后回复通过即可。”
+3. 按 references/plan.md 编写 plan.json。按 V4 写 task、preserve、每段 direction 和逐镜 action。保留完整角色说明、道具归属和原始五视图。旧计划先把关键动作及限制移入对应字段。换图时清理旧角色描述和衣饰。用 python3 "$TOOL" build 工作目录/plan.json 输出路径.zip 打包。修正校验错误重跑。可变帧率需按 PTS 核对，不能直接按平均帧率切。脚本不支持的素材另行适配或说明障碍，禁止悄悄截断或丢音轨。
+4. 逐段读 segments 正文。使用原片绝对帧和完整逐镜动作，目标每段 1000 字符以内，绝不超过 4000。核对段首尾与相邻段的道具和站位，检查 SHA256SUMS，核对角色图顺序、试片、易错镜、台词与边缘人物。确认不到 25,000,000 字节。若为压缩副本，明确披露，若压缩会损害辨认则先问是否缩短素材或另供原件。交付 ZIP 链接、体积、试片理由。不宣称成片已生成。最后告诉用户“把整个 ZIP 上传到 Muse，复制下面这句话发送。看到试片满意后回复通过即可。”
 
 > 请解压附件，先读 00_START.txt、AGENTS.md 和 timeline.json。每次仅用对应 segments 文件正文作生成提示词，原片段与角色图作为媒体输入。先只做指定试片给我确认。我通过后复用试片，在预算内完成余段、质检、返修及交付。遇到拦截或预算不足就停下，报告具体情况。
